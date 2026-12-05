@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Find the best price across stores</h1>
+  <p>Enter a product, pick the stores, and PricePulse fetches real listings, finds the lowest price and the best offer, and tracks how prices change.</p>
+  <form id="compareForm" class="search card" autocomplete="off">
+    <label class="field"><span>Product</span>
+      <input id="product" name="product" value="{{ prefill }}" placeholder="e.g. iPhone 17 256GB, Samsung S25, HP Pavilion 15" maxlength="100" required>
+    </label>
+    <div class="field"><span>Stores</span>
+      <div class="chips" id="storeChips">
+        {% for s in ['Amazon','Flipkart','Croma','Reliance Digital'] %}<button type="button" class="chip" data-store="{{ s }}">+ {{ s }}</button>{% endfor %}
+      </div>
+      <div id="storeRows"></div>
+      <button type="button" id="addStore" class="link-btn">+ Add another store</button>
+      <datalist id="storeList"><option value="Amazon"><option value="Flipkart"><option value="Croma"><option value="Reliance Digital"><option value="Vijay Sales"><option value="Tata CLiQ"><option value="Apple"><option value="Samsung"></datalist>
+    </div>
+    <button class="btn primary" id="compareBtn" type="submit">Compare Prices</button>
+  </form>
+</section>
+
+<div id="status" class="status" hidden></div>
+<div id="alerts"></div>
+
+<section id="results" hidden>
+  <div class="matched card" id="matched"></div>
+  <div id="bestDeal"></div>
+  <h2 class="section-title">Price by store</h2>
+  <div class="grid" id="storeGrid"></div>
+  <div class="charts">
+    <div class="card"><h2 class="section-title">Current price comparison</h2><div class="chart-box"><canvas id="compareChart"></canvas></div></div>
+    <div class="card"><h2 class="section-title">Price history</h2><div id="historyStats" class="stats"></div><div class="chart-box"><canvas id="historyChart"></canvas></div><p class="muted" id="historyNote"></p></div>
+  </div>
+</section>
+
+<section id="tracked" class="tracked">
+  <h2 class="section-title">Tracked products</h2>
+  {% if tracked %}
+  <div class="grid">
+    {% for t in tracked %}
+    <a class="card tprod" href="{{ url_for('product', pid=t.id) }}"><b>{{ t.name }}</b><span class="muted">{{ t.records }} records · last {{ t.last_seen|when }}</span></a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Nothing tracked yet. Your history starts with the first successful comparison.</p>
+  {% endif %}
+  <details class="tools"><summary>Data tools</summary>
+    <form method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data" class="inline">
+      <input type="file" name="file" accept=".csv" required><button class="btn small">Import CSV (manual records)</button>
+    </form>
+    <a class="link" href="{{ url_for('export_csv') }}">Export all records to CSV</a>
+  </details>
+</section>
+{% endblock %}

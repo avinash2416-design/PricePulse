@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} – PricePulse{% endblock %}
+{% block content %}
+<p><a class="link" href="{{ url_for('index') }}">← Back</a></p>
+<div class="between">
+  <h1 class="page-title">{{ p.name }}</h1>
+  <div class="actions">
+    <a class="btn primary small" href="{{ url_for('index', product=p.name) }}">Compare again</a>
+    <form method="post" action="{{ url_for('delete_product', pid=p.id) }}" onsubmit="return confirm('Remove this product and its history?')"><button class="btn ghost small">Remove</button></form>
+  </div>
+</div>
+<div id="historyStats" class="stats"></div>
+<div class="card"><h2 class="section-title">Price history</h2><div class="chart-box tall"><canvas id="historyChart" data-pid="{{ p.id }}"></canvas></div><p class="muted" id="historyNote"></p></div>
+<div class="card"><h2 class="section-title">Recent price changes</h2><div class="scroll"><table id="changesTable"></table></div></div>
+<div class="card"><h2 class="section-title">Add a price manually</h2>
+  <form class="row" method="post" action="{{ url_for('add_price', pid=p.id) }}">
+    <label class="field"><span>Store</span><input name="store" required maxlength="40"></label>
+    <label class="field"><span>Price (₹)</span><input name="price" type="number" step="any" min="0" required></label>
+    <label class="field"><span>Date</span><input name="recorded_on" type="date" value="{{ today }}" required></label>
+    <button class="btn primary">Save</button>
+  </form>
+</div>
+<div class="card"><h2 class="section-title">Records</h2>
+  <div class="scroll"><table>
+    <tr><th>Date and time</th><th>Store</th><th>Price</th><th>Source</th><th>Offers seen</th><th></th></tr>
+    {% for r in records %}
+    <tr><td>{{ (r.fetched_at or r.recorded_on)|when }}</td><td>{{ r.store }}</td><td>{{ r.price|inr }}</td>
+      <td><span class="tag {{ 'tag-api' if r.source == 'api' else '' }}">{{ 'Fetched' if r.source == 'api' else 'Manual' }}</span></td>
+      <td class="wrap-cell">{{ r.offer_info|offer_text if r.offer_info else '–' }}</td>
+      <td><form method="post" action="{{ url_for('delete_price', rid=r.id) }}"><button class="btn ghost small">Delete</button></form></td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}
